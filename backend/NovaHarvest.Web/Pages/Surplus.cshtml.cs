@@ -52,7 +52,7 @@ public class SurplusModel : PageModel
     public int DaysToConsume { get; private set; }
 
     // Estado actual del excedente.
-    public string StockStatus { get; private set; }
+    public string? StockStatus { get; private set; }
 
     // Indica si el plazo de consumo es urgente.
     public bool IsUrgent { get; private set; }
