@@ -15,25 +15,25 @@
 
 <p>Cosecha: @Model.Surplus.HarvestDate.ToString("dd/MM/yyyy")</p>
 
-<p>Consumir antes del: @Model.ConsumeBefore.ToString("dd/MM/yyyy")</p>
+<p>Consumir antes del: @Model.Surplus.ConsumeBefore.ToString("dd/MM/yyyy")</p>
 
-<p class="@(Model.IsUrgent ? "urgent" : null)">
-    Días para consumirlo: @Model.DaysToConsume
+<p class="@(Model.Surplus.IsUrgent ? "urgent" : null)">
+    Días para consumirlo: @Model.Surplus.DaysToConsume
 </p>
 
 @* Precios y cantidades disponibles. *@
 
 <p>Precio original: @Model.Surplus.PricePerKg.ToString("C") / kg</p>
 
-<p>Precio de excedente: @Model.SurplusPrice.ToString("C") / kg</p>
+<p>Precio de excedente: @Model.Surplus.SurplusPrice.ToString("C") / kg</p>
 
-<p>Kilos disponibles: @Model.RemainingKg</p>
+<p>Kilos disponibles: @Model.Surplus.RemainingKg</p>
 
-<p>@Model.Boxes cajas de 5 kg y @Model.LooseKg kg sueltos</p>
+<p>@Model.Surplus.Boxes cajas de 5 kg y @Model.Surplus.LooseKg kg sueltos</p>
 
-<p>Valor del excedente: @Model.SurplusValue.ToString("C")</p>
+<p>Valor del excedente: @Model.Surplus.SurplusValue.ToString("C")</p>
 
-<p>Estado: @Model.StockStatus</p>
+<p>Estado: @Model.Surplus.StockStatus</p>
 
 <p>Nota del productor: @(Model.Surplus.Note ?? "Sin observaciones")</p>
-<button disabled="@Model.IsSoldOut">Reservar</button>
+<button disabled="@Model.Surplus.IsSoldOut">Reservar</button>
