@@ -6,17 +6,8 @@ namespace NovaHarvest.Web.Pages;
 // Modelo que proporciona los datos del excedente a la página.
 public class SurplusModel : PageModel
 {
-    // Contiene el excedente destacado en un único lugar.
-    public Surplus Surplus { get; } = new(
-        "Cereza Picota",
-        "Huerta Los Castaños",
-        "Cabezuela del Valle",
-        DateTime.Today.AddDays(-2),
-        343,
-        120,
-        3.20m,
-        "<b>Recoger antes de las 14:00</b>"
-    );
+    // Accedemos al primero de la lista de catalogo y lo guardamos en surplus.
+    public Surplus Surplus { get; } = Catalog.Surpluses[0];
 
     // Porcentaje de descuento aplicado al excedente.
     private const decimal SurplusDiscount = 0.30m;
