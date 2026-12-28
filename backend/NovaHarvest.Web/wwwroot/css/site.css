@@ -113,6 +113,17 @@ footer p {
     color:#60aa4b;
 }
 
+/* Estados de los excedentes */
+.out-of-stock {
+    color: red;
+    font-weight: bold;
+}
+
+.low-stock {
+    color: orange;
+    font-weight: bold;
+}
+
 /* Responsive design */
 @media (max-width: 600px) {
     header {

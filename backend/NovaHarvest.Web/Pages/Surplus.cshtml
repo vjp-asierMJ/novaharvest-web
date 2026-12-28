@@ -33,7 +33,9 @@
 
 <p>Valor del excedente: @Model.Surplus.SurplusValue.ToString("C")</p>
 
-<p>Estado: @Model.Surplus.StockStatus</p>
+@*  genera el HTML de la parcial con ese dato y lo inserta ahí *@
+
+<p>Estado:  @await Html.PartialAsync("_SurplusStatus", Model.Surplus.StockStatus)</p>
 
 <p>Nota del productor: @(Model.Surplus.Note ?? "Sin observaciones")</p>
 <button disabled="@Model.Surplus.IsSoldOut">Reservar</button>

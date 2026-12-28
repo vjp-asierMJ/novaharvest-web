@@ -45,7 +45,8 @@ else
                 <td>@surplus.RemainingKg</td>
                 <td>@surplus.SurplusPrice.ToString("C")</td>
                 <td>@DaysText(surplus.DaysToConsume)</td>
-                <td>@surplus.StockStatus</td>
+                @*  genera el HTML de la parcial con ese dato y lo inserta ahí *@
+                <td>@await Html.PartialAsync("_SurplusStatus", surplus.StockStatus)</td>
             </tr>
         }
     </table>
