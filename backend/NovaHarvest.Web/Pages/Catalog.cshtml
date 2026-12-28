@@ -1,0 +1,68 @@
+@page
+@model CatalogModel
+
+@{
+    ViewData["Title"] = "Catálogo";
+}
+
+@functions {
+    string DaysText(int days) => days == 1 ? "1 día" : $"{days} días";
+}
+
+<h1>Catálogo de excedentes</h1>
+
+@if (Model.Surpluses.Count == 0)
+{
+    <p>No hay excedentes en el catálogo.</p>
+}
+else
+{
+    <table>
+        <tr>
+            <th>#</th>
+            <th>Producto</th>
+            <th>Categoría</th>
+            <th>Pueblo</th>
+            <th>Kilos restantes</th>
+            <th>Precio por kg</th>
+            <th>Consumir antes</th>
+            <th>Estado</th>
+        </tr>
+
+        @for (int i = 0; i < Model.Surpluses.Count; i++)
+        {
+            Surplus surplus = Model.Surpluses[i];
+
+            <tr class="@(surplus.IsUrgent ? "urgent" : null)">
+                <td>@(i + 1)</td>
+                <td>
+                    <a asp-page="/Surplus" asp-route-id="@surplus.Id">
+                        @surplus.Product
+                    </a>
+                </td>
+                <td>@surplus.Category</td>
+                <td>@surplus.Village</td>
+                <td>@surplus.RemainingKg</td>
+                <td>@surplus.SurplusPrice.ToString("C")</td>
+                <td>@DaysText(surplus.DaysToConsume)</td>
+                <td>@surplus.StockStatus</td>
+            </tr>
+        }
+    </table>
+
+    <h2>Resumen del catálogo</h2>
+
+    <p>
+        Valor total de los excedentes:
+        @Model.TotalValue.ToString("C")
+    </p>
+
+    <h3>Kilos restantes por categoría</h3>
+
+    <ul>
+        @foreach (var (category, totalKg) in Model.KgByCategory)
+        {
+            <li>@category: @totalKg kg</li>
+        }
+    </ul>
+}

@@ -99,4 +99,8 @@ public static class Catalog
             null
         )
     ];
+
+        // Busca un excedente por su identificador que devuelve el excedente encontrado o null si no existe.
+        public static Surplus? FindById(int id) =>
+        Surpluses.FirstOrDefault(surplus => surplus.Id == id);
 }
