@@ -100,7 +100,52 @@ public static class Catalog
         )
     ];
 
-        // Busca un excedente por su identificador que devuelve el excedente encontrado o null si no existe.
-        public static Surplus? FindById(int id) =>
-        Surpluses.FirstOrDefault(surplus => surplus.Id == id);
+    // Busca un excedente por su identificador que devuelve el excedente encontrado o null si no existe.
+    public static Surplus? FindById(int id) =>
+    Surpluses.FirstOrDefault(surplus => surplus.Id == id);
+
+    // Datos generales del catálogo para el resumen de la portada.
+    public static int TotalSurpluses { get; private set; }
+    public static int AvailableCount { get; private set; }
+    public static int LowStockCount { get; private set; }
+    public static int SoldOutCount { get; private set; }
+    public static decimal TotalValue { get; private set; }
+    public static Surplus? MostUrgent { get; private set; }
+
+    // Calcula los datos generales del catálogo.
+    public static void CalculateSummary()
+    {
+        TotalSurpluses = 0;
+        AvailableCount = 0;
+        LowStockCount = 0;
+        SoldOutCount = 0;
+        TotalValue = 0;
+        MostUrgent = null;
+
+        foreach (Surplus surplus in Surpluses)
+        {
+            TotalSurpluses++;
+            TotalValue += surplus.SurplusValue;
+
+            if (surplus.StockStatus == "Disponible")
+            {
+                AvailableCount++;
+            }
+            else if (surplus.StockStatus == "¡Últimos kilos!")
+            {
+                LowStockCount++;
+            }
+            else if (surplus.StockStatus == "Agotado")
+            {
+                SoldOutCount++;
+            }
+            //Si no esta agotado y esta vacio o tiene menos dias para consumir, lo actualizamos.
+            if (!surplus.IsSoldOut &&
+                (MostUrgent is null ||
+                 surplus.DaysToConsume < MostUrgent.DaysToConsume))
+            {
+                MostUrgent = surplus;
+            }
+        }
+    }
 }

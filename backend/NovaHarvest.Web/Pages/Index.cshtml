@@ -1,4 +1,5 @@
 @page
+@model IndexModel
 
 @{
     ViewData["Title"] = "Inicio";
@@ -15,3 +16,32 @@
 <p>El objetivo es reducir el desperdicio alimentario y facilitar el aprovechamiento de los excedentes agrícolas.</p>
 
 <p>Hoy es @DateTime.Today.ToString("D")</p>
+
+<h2>Resumen de excedentes</h2>
+
+<p>Total de excedentes: @Model.TotalSurpluses</p>
+
+<p>Disponibles: @Model.AvailableCount</p>
+
+<p>¡Últimos kilos!: @Model.LowStockCount</p>
+
+<p>Agotados: @Model.SoldOutCount</p>
+
+<p>Valor total de los excedentes: @Model.TotalValue.ToString("C")</p>
+
+<h3>Excedente más urgente</h3>
+
+@if (Model.MostUrgent is not null)
+{
+    <p>
+        <a asp-page="/Surplus" asp-route-id="@Model.MostUrgent.Id">
+            @Model.MostUrgent.Product
+        </a>
+    </p>
+
+    <p>Días para consumir: @Model.MostUrgent.DaysToConsume</p>
+}
+else
+{
+    <p>No hay excedentes con kilos disponibles.</p>
+}
