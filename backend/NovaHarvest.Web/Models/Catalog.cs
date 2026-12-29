@@ -104,6 +104,21 @@ public static class Catalog
     public static Surplus? FindById(int id) =>
     Surpluses.FirstOrDefault(surplus => surplus.Id == id);
 
+    // Filtra los excedentes por nombre de producto, categoría y pueblo.
+    // También permite ocultar los excedentes que están agotados.
+    public static List<Surplus> Search(
+        string? text, string? category, string? village, bool hideSoldOut)
+    {
+        return Surpluses
+            .Where(surplus =>
+                (string.IsNullOrWhiteSpace(text) ||
+                 surplus.Product.Contains(text, StringComparison.CurrentCultureIgnoreCase)) &&
+                (string.IsNullOrEmpty(category) || surplus.Category == category) &&
+                (string.IsNullOrEmpty(village) || surplus.Village == village) &&
+                (!hideSoldOut || !surplus.IsSoldOut))
+            .ToList();
+    }
+
     // Datos generales del catálogo para el resumen de la portada.
     public static int TotalSurpluses { get; private set; }
     public static int AvailableCount { get; private set; }

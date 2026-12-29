@@ -15,11 +15,24 @@ public class CatalogModel : PageModel
     // Kilos restantes agrupados por categoría.
     public Dictionary<string, int> KgByCategory { get; private set; } = [];
 
-    public void OnGet()
-    {
-        // Obtenemos los excedentes del catálogo compartido.
-        Surpluses = Catalog.Surpluses;
+    // Valores de los filtros seleccionados en el formulario.
+    public string? Text { get; private set; }
+    public string? Category { get; private set; }
+    public string? Village { get; private set; }
+    public bool HideSoldOut { get; private set; }
 
+    // Recibe los filtros enviados mediante GET y muestra los resultados.
+    public void OnGet(string? text, string? category, string? village, bool hideSoldOut)
+    {
+        // Guardamos los valores recibidos para mantenerlos en el formulario.
+        Text = text;
+        Category = category;
+        Village = village;
+        HideSoldOut = hideSoldOut;
+
+        // Obtenemos los excedentes que cumplen los filtros.
+        Surpluses = Catalog.Search(text, category, village, hideSoldOut);
+        
         // Calculamos el valor total de los excedentes.
         TotalValue = Surpluses.Sum(surplus => surplus.SurplusValue);
 
