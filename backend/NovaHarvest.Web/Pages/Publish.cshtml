@@ -1,0 +1,54 @@
+
+@page
+@model PublishModel
+@using NovaHarvest.Web.Models
+
+@{
+    ViewData["Title"] = "Publicar excedente";
+}
+
+<h1>Publicar un nuevo excedente</h1>
+
+@* Formulario POST para publicar un nuevo excedente. *@
+
+<form method="post" asp-page="/Publish">
+
+    <label asp-for="Product"></label>
+    <input asp-for="Product"/>
+
+    <label asp-for="Category"></label>
+    <select asp-for="Category">
+        <option value="">Selecciona una categoría</option>
+        @foreach (string category in Catalog.Categories)
+        {
+            <option value="@category">@category</option>
+        }
+    </select>
+
+    <label asp-for="Producer"></label>
+    <input asp-for="Producer"/>
+
+    <label asp-for="Village"></label>
+    <select asp-for="Village">
+        <option value="">Selecciona un pueblo</option>
+        @foreach (string village in Catalog.Villages)
+        {
+            <option value="@village">@village</option>
+        }
+    </select>
+
+    <label asp-for="HarvestDate"></label>
+    <input asp-for="HarvestDate" type="date"/>
+
+    <label asp-for="AvailableKg"></label>
+    <input asp-for="AvailableKg"/>
+
+    <label asp-for="PricePerKg"></label>
+    <input asp-for="PricePerKg"/>
+
+    <label asp-for="Note"></label>
+    <textarea asp-for="Note"></textarea>
+
+    <button type="submit">Publicar excedente</button>
+
+</form>

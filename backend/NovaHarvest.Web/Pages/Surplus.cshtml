@@ -1,8 +1,8 @@
-@page
+@page "{id:int}"
 @model SurplusModel
 
 @{
-    ViewData["Title"] = "Excedente destacado";
+    ViewData["Title"] = Model.Surplus.Product;
 }
 
 <h1>Excedente destacado</h1>
@@ -11,29 +11,45 @@
 
 @* Datos del productor y del producto. *@
 
+<p>Categoría: @Model.Surplus.Category</p>
+
 <p>Productor: @Model.Surplus.Producer (@Model.Surplus.Village)</p>
 
 <p>Cosecha: @Model.Surplus.HarvestDate.ToString("dd/MM/yyyy")</p>
 
-<p>Consumir antes del: @Model.ConsumeBefore.ToString("dd/MM/yyyy")</p>
+<p>Consumir antes del: @Model.Surplus.ConsumeBefore.ToString("dd/MM/yyyy")</p>
 
-<p class="@(Model.IsUrgent ? "urgent" : null)">
-    Días para consumirlo: @Model.DaysToConsume
+<p class="@(Model.Surplus.IsUrgent ? "urgent" : null)">
+    Días para consumirlo: @Model.Surplus.DaysToConsume
 </p>
 
 @* Precios y cantidades disponibles. *@
 
 <p>Precio original: @Model.Surplus.PricePerKg.ToString("C") / kg</p>
 
-<p>Precio de excedente: @Model.SurplusPrice.ToString("C") / kg</p>
+<p>Precio de excedente: @Model.Surplus.SurplusPrice.ToString("C") / kg</p>
 
-<p>Kilos disponibles: @Model.RemainingKg</p>
+<p>Kilos disponibles: @Model.Surplus.RemainingKg</p>
 
-<p>@Model.Boxes cajas de 5 kg y @Model.LooseKg kg sueltos</p>
+<p>@Model.Surplus.Boxes cajas de 5 kg y @Model.Surplus.LooseKg kg sueltos</p>
 
-<p>Valor del excedente: @Model.SurplusValue.ToString("C")</p>
+<p>Valor del excedente: @Model.Surplus.SurplusValue.ToString("C")</p>
 
-<p>Estado: @Model.StockStatus</p>
+@* Genera el HTML de la parcial con ese dato y lo inserta ahí *@
 
-<p>Nota del productor: @(Model.Surplus.Note ?? "Sin observaciones")</p>
-<button disabled="@Model.IsSoldOut">Reservar</button>
+<p>Estado:  @await Html.PartialAsync("_SurplusStatus", Model.Surplus.StockStatus)</p>
+
+@* La nota solo se muestra si el productor ha escrito una. *@
+@if (Model.Surplus.Note is not null)
+{
+    <p>Nota del productor: @Model.Surplus.Note</p>
+}
+
+@* El botón solo aparece si quedan kilos disponibles. *@
+@if (!Model.Surplus.IsSoldOut)
+{
+    <button>Reservar</button>
+}
+
+@* Volver al catálogo. *@
+<a asp-page="/Catalog">Volver al catálogo</a>

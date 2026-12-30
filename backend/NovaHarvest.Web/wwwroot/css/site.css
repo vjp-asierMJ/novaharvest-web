@@ -110,7 +110,20 @@ footer p {
 }
 
 .urgent {
-    color:#60aa4b;
+    font-weight: bold;
+    font-style: italic;
+    text-decoration: underline;
+}
+
+/* Estados de los excedentes */
+.out-of-stock {
+    color: red;
+    font-weight: bold;
+}
+
+.low-stock {
+    color: orange;
+    font-weight: bold;
 }
 
 /* Responsive design */

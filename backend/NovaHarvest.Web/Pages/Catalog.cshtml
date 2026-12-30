@@ -1,0 +1,111 @@
+@page
+@model CatalogModel
+
+@{
+    ViewData["Title"] = "Catálogo";
+}
+
+@functions {
+    string DaysText(int days) => days == 1 ? "1 día" : $"{days} días";
+}
+
+<h1>Catálogo de excedentes</h1>
+
+<p>
+    <a asp-page="/Publish">Publicar un nuevo excedente</a>
+</p>
+
+@* Formulario GET para filtrar los excedentes por producto, categoría, pueblo y estado. *@
+
+<form method="get">
+    <label for="text">Buscar producto:</label>
+    <input type="text" id="text" name="text" value="@Model.Text" />
+
+    <label for="category">Categoría:</label>
+    <select id="category" name="category">
+        <option value="">Todas</option>
+        @foreach (string category in Catalog.Categories)
+        {
+            <option value="@category" selected="@(Model.Category == category)">
+                @category
+            </option>
+        }
+    </select>
+
+    <label for="village">Pueblo:</label>
+    <select id="village" name="village">
+        <option value="">Todos</option>
+        @foreach (string village in Catalog.Villages)
+        {
+            <option value="@village" selected="@(Model.Village == village)">
+                @village
+            </option>
+        }
+    </select>
+
+    <label>
+        <input type="checkbox" name="hideSoldOut" value="true"
+               checked="@Model.HideSoldOut" />
+        Ocultar agotados
+    </label>
+
+    <button type="submit">Filtrar</button>
+</form>
+
+
+@if (Model.Surpluses.Count == 0)
+{
+    <p>No hay excedentes en el catálogo.</p>
+}
+else
+{
+    <table>
+        <tr>
+            <th>#</th>
+            <th>Producto</th>
+            <th>Categoría</th>
+            <th>Pueblo</th>
+            <th>Kilos restantes</th>
+            <th>Precio por kg</th>
+            <th>Consumir antes</th>
+            <th>Estado</th>
+        </tr>
+
+        @for (int i = 0; i < Model.Surpluses.Count; i++)
+        {
+            Surplus surplus = Model.Surpluses[i];
+
+            <tr class="@(surplus.IsUrgent ? "urgent" : null)">
+                <td>@(i + 1)</td>
+                <td>
+                    <a asp-page="/Surplus" asp-route-id="@surplus.Id">
+                        @surplus.Product
+                    </a>
+                </td>
+                <td>@surplus.Category</td>
+                <td>@surplus.Village</td>
+                <td>@surplus.RemainingKg</td>
+                <td>@surplus.SurplusPrice.ToString("C")</td>
+                <td>@DaysText(surplus.DaysToConsume)</td>
+                @*  genera el HTML de la parcial con ese dato y lo inserta ahí *@
+                <td>@await Html.PartialAsync("_SurplusStatus", surplus.StockStatus)</td>
+            </tr>
+        }
+    </table>
+
+    <h2>Resumen del catálogo</h2>
+
+    <p>
+        Valor total de los excedentes:
+        @Model.TotalValue.ToString("C")
+    </p>
+
+    <h3>Kilos restantes por categoría</h3>
+
+    <ul>
+        @foreach (var (category, totalKg) in Model.KgByCategory)
+        {
+            <li>@category: @totalKg kg</li>
+        }
+    </ul>
+}
