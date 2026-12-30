@@ -23,7 +23,7 @@ docker compose ps
 
 La aplicación estará disponible en:
 
-http://localhost:8080/
+<http://localhost:8080/>
 
 Para detener y eliminar los contenedores:
 
@@ -55,11 +55,14 @@ Para detener la aplicación, pulsar `Ctrl + C`.
 
 Con Docker:
 
-- Página principal: http://localhost:8080/
-- Acerca de: http://localhost:8080/about
-- Estado: http://localhost:8080/status
-- CSS: http://localhost:8080/css/site.css
-- Logotipo: http://localhost:8080/img/logo.png
+- Página principal: <http://localhost:8080/>
+- Catálogo: <http://localhost:8080/Catalog>
+- Publicar excedente: <http://localhost:8080/Publish>
+- Ficha de excedente: <http://localhost:8080/Surplus/1>
+- Acerca de: <http://localhost:8080/about>
+- Estado: <http://localhost:8080/status>
+- CSS: <http://localhost:8080/css/site.css>
+- Logotipo: <http://localhost:8080/img/logo.png>
 
 Sin Docker, utilizar la dirección local que muestra `dotnet run`, añadiendo las mismas rutas.
 
@@ -72,40 +75,39 @@ NovaHarvest utiliza dos servicios principales:
 
 ### Diagrama de arquitectura
 
-                 NOVAHARVEST
-                      |
-                  NAVEGADOR
-                      |
-             http://localhost:8080
-                      |
-                      v
-              +----------------+
-              |   WEB (NGINX)  |
-              |    Puerto 80   |
-              +----------------+
-                      |
-          proxy_pass http://backend:8080
-                      |
-                      v
-             +--------------------+
-             |      BACKEND       |
-             |   ASP.NET Core 10  |
-             |      Kestrel       |
-             +--------------------+
-                      |
-             +--------+---------+
-             |                  |
-             v                  v
-        Razor Pages           wwwroot
-             |                  |
-      +------+------+       +---+---+
-      |      |      |       |       |
-     Inicio About Status   CSS    Imágenes
-             |
-          Surplus
-             |
-           Ticket
-
+Navegador
+   |
+   | Acceso a NovaHarvest
+   | http://localhost:8080
+   v
+Nginx
+   |
+   | Proxy inverso
+   | Reenvía las peticiones al backend
+   v
+ASP.NET Core (Kestrel)
+   |
+   | Gestiona las páginas mediante Razor Pages
+   |
+   +-- Página de inicio (/)
+   |
+   +-- Acerca de (/about)
+   |
+   +-- Estado del servidor (/status)
+   |
+   +-- Ficha de excedente (/Surplus/{id})
+   |
+   +-- Justificante de reserva (/ticket)
+   |
+   +-- Catálogo de excedentes (/Catalog)
+   |
+   +-- Publicar excedente (/Publish)
+   |
+   +-- Archivos estáticos (wwwroot)
+        |
+        +-- CSS (/css/site.css)
+        +-- Logotipo (/img/logo.png)
+        
 ### Recorrido de una petición
 
 1. El usuario accede a NovaHarvest mediante el navegador y la dirección `http://localhost:8080`.
@@ -125,17 +127,27 @@ En NovaHarvest utilizo Razor Pages para organizar las distintas páginas de la a
 ### 3.1. Localización de las páginas
 
 | URL | Archivo `.cshtml` | PageModel |
-|---|---|---|
-| `/` | `Pages/Index.cshtml` | No tiene |
+| --- | --- | --- |
+| `/` | `Pages/Index.cshtml` | `Pages/Index.cshtml.cs` (`IndexModel`) |
 | `/about` | `Pages/About.cshtml` | No tiene |
 | `/status` | `Pages/Status.cshtml` | `Pages/Status.cshtml.cs` (`StatusModel`) |
-| `/surplus` | `Pages/Surplus.cshtml` | `Pages/Surplus.cshtml.cs` (`SurplusModel`) |
+| `/Catalog` | `Pages/Catalog.cshtml` | `Pages/Catalog.cshtml.cs` (`CatalogModel`) |
+| `/Publish` | `Pages/Publish.cshtml` | `Pages/Publish.cshtml.cs` (`PublishModel`) |
+| `/Surplus/{id}` | `Pages/Surplus.cshtml` | `Pages/Surplus.cshtml.cs` (`SurplusModel`) |
 | `/ticket` | `Pages/Reservations/Ticket.cshtml` | `Pages/Reservations/Ticket.cshtml.cs` (`TicketModel`) |
 
 ### 3.2. Otros archivos que intervienen en las páginas
 
-- **`Models/Surplus.cs`:** contiene la clase `Surplus`, que representa los datos del excedente utilizados por `SurplusModel`.
+- **`Models/Surplus.cs`:** contiene la clase `Surplus`, que representa los excedentes agrícolas y sus cálculos, como el precio con descuento, los kilos restantes, el valor y el estado.
+- **`Models/Catalog.cs`:** contiene el catálogo compartido de excedentes, las categorías y los pueblos. También incluye las funciones para buscar excedentes, aplicar filtros y calcular el resumen general.
 - **`Models/SiteStats.cs`:** contiene el contador de visitas compartido que utiliza `StatusModel`.
+
+Los PageModels preparan los datos que necesitan las páginas:
+
+- **`IndexModel`:** prepara el resumen general de excedentes que aparece en la portada.
+- **`CatalogModel`:** recibe los filtros del catálogo y prepara los resultados y sus cálculos.
+- **`SurplusModel`:** busca un excedente por su identificador y prepara los datos de su ficha.
+- **`PublishModel`:** recibe los datos del formulario y añade nuevos excedentes al catálogo.
 
 ### 3.3. Ficheros especiales de Pages
 
